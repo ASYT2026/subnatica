@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Subnautica | Глубина зовёт</title>
+    <!-- Preconnect for Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 (free icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #02111f;
+            font-family: 'Inter', sans-serif;
+            color: #e6f7ff;
+            line-height: 1.5;
+            scroll-behavior: smooth;
+        }
+
+        /* Кастомный скролл */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #021824;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #0f6b8c;
+            border-radius: 8px;
+        }
+
+        /* Глассморфный эффект */
+        .glass-card {
+            background: rgba(8, 40, 58, 0.55);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            border: 1px solid rgba(72, 187, 220, 0.25);
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.4);
+        }
+
+        /* Контейнеры */
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Хедер с параллакс-фоном */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: linear-gradient(145deg, #02111f 0%, #022b3a 100%);
+            overflow: hidden;
+        }
+
+        .hero-backdrop {
+            position: absolute;
+            inset: 0;
+            background-image: url('https://images.pexels.com/photos/1909019/pexels-photo-1909019.jpeg?auto=compress&cs=tinysrgb&w=1600');
+            background-size: cover;
+            background-position: center 30%;
+            opacity: 0.4;
+            filter: blur(1.5px) brightness(0.7);
+            z-index: 0;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 800px;
+            padding: 2rem;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.8rem, 8vw, 5.5rem);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #9ef0ff, #2bc5d4);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 12px rgba(0,160,210,0.3);
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .btn {
+            display: inline-block;
+            background: linear-gradient(95deg, #0e7b96, #0a5e74);
+            padding: 0.9rem 2rem;
+            border-radius: 60px;
+            font-weight: 600;
+            color: white;
+            text-decoration: none;
+            transition: all 0.25s ease;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .btn:hover {
+            background: linear-gradient(95deg, #189bbd, #0c6d88);
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px -8px #021b26;
+        }
+
+        /* Секции */
+        section {
+            padding: 80px 0;
+            border-bottom: 1px solid rgba(72, 187, 220, 0.2);
+        }
+
+        .section-title {
+            font-size: 2.2rem;
+            font-weight: 600;
+            margin-bottom: 3rem;
+            position: relative;
+            display: inline-block;
+        }
+        .section-title:after {
+            content: '';
+            position: absolute;
+            bottom: -12px;
+            left: 0;
+            width: 70px;
+            height: 3px;
+            background: #2bc5d4;
+            border-radius: 4px;
+        }
+
+        /* Карточки биомов */
+        .biomes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .biome-card {
+            background: rgba(3, 28, 44, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 1.8rem;
+            padding: 1.8rem;
+            transition: transform 0.2s ease, box-shadow 0.2s;
+            border: 1px solid rgba(0, 180, 200, 0.3);
+        }
+        .biome-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 30px -12px rgba(0,0,0,0.5);
+            border-color: #2bc5d4;
+        }
+        .biome-icon {
+            font-size: 2.8rem;
+            margin-bottom: 1.2rem;
+            color: #3acbe6;
+        }
+        .biome-card h3 {
+            font-size: 1.8rem;
+            margin-bottom: 0.75rem;
+        }
+        .biome-card p {
+            color: #cef0fa;
+            font-weight: 300;
+        }
+
+        /* Таблица существ */
+        .creatures-table-wrapper {
+            overflow-x: auto;
+            border-radius: 1.5rem;
+            background: rgba(2, 30, 45, 0.6);
+            backdrop-filter: blur(4px);
+            padding: 0.2rem;
+        }
+        .creatures-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 1rem;
+        }
+        .creatures-table th, .creatures-table td {
+            padding: 1rem 1.2rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(72, 187, 220, 0.2);
+        }
+        .creatures-table th {
+            font-weight: 700;
+            color: #8ae2ff;
+            background: #02212e;
+            letter-spacing: 0.5px;
+        }
+        .creatures-table tr:hover td {
+            background: rgba(26, 115, 140, 0.2);
+        }
+        .danger {
+            color: #ffac7a;
+            font-weight: 600;
+        }
+        .neutral {
+            color: #a5f0ff;
+        }
+
+        /* Галлерея / карточка технологий */
+        .tech-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            justify-content: center;
+        }
+        .tech-item {
+            background: rgba(0, 35, 50, 0.7);
+            border-radius: 2rem;
+            padding: 1.5rem;
+            text-align: center;
+            width: 180px;
+            transition: all 0.2s;
+            border: 1px solid #154e63;
+        }
+        .tech-item i {
+            font-size: 2.8rem;
+            color: #5dd0e8;
+            margin-bottom: 0.8rem;
+        }
+        .tech-item span {
+            display: block;
+            font-weight: 500;
+        }
+
+        /* Цитата */
+        .quote-block {
+            background: linear-gradient(120deg, #06212e, #021824);
+            border-radius: 2.5rem;
+            padding: 2.5rem;
+            text-align: center;
+            font-style: italic;
+            font-size: 1.3rem;
+            border-left: 6px solid #2bc5d4;
+        }
+
+        /* Подвал */
+        footer {
+            background: #010c13;
+            padding: 3rem 0 2rem;
+            text-align: center;
+            color: #8bb9c9;
+        }
+
+        /* анимация погружения */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            100% { transform: translateY(-8px); }
+        }
+
+        .fa-fish, .fa-water {
+            animation: float 4s infinite alternate ease-in-out;
+        }
+
+        @media (max-width: 768px) {
+            section {
+                padding: 50px 0;
+            }
+            .section-title {
+                font-size: 1.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- HERO секция с атмосферой Subnautica -->
+<div class="hero">
+    <div class="hero-backdrop"></div>
+    <div class="hero-content">
+        <i class="fas fa-water" style="font-size: 3rem; color: #5bd0e8; margin-bottom: 1rem; display: inline-block;"></i>
+        <h1>SUBNAUTICA</h1>
+        <p>Планета 4546B. Океан без границ, тайны древней цивилизации и выживание на грани возможного.</p>
+        <a href="#about" class="btn">Исследовать глубину <i class="fas fa-arrow-down"></i></a>
+    </div>
+</div>
+
+<main>
+    <!-- О мире -->
+    <section id="about">
+        <div class="container">
+            <div class="section-title">Погружение в неизведанное</div>
+            <div class="glass-card" style="padding: 2rem;">
+                <p style="font-size: 1.2rem; margin-bottom: 1rem;">
+                    <strong>Subnautica</strong> — научно-фантастическая игра о выживании на чужой водной планете. 
+                    Корабль «Аврора» терпит крушение, и вы — единственный выживший. Исследуйте коралловые рифы, 
+                    подводные пещеры, вулканические биомы и сталкивайтесь с невероятными существами. 
+                    Стройте базы, создавайте технологии и раскройте секрет загадочной инфекции, 
+                    поразившей планету.
+                </p>
+                <p>
+                    Отправляйтесь в рискованное путешествие от мелководий безопасных рифов до чудовищных 
+                    глубин, населённых левиафанами. Помните: в океане вы не на вершине пищевой цепи.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Биомы: ключевые локации -->
+    <section style="background: radial-gradient(circle at 10% 20%, #021521, #010e15);">
+        <div class="container">
+            <div class="section-title">Ключевые биомы</div>
+            <div class="biomes-grid">
+                <div class="biome-card">
+                    <div class="biome-icon"><i class="fas fa-sun"></i></div>
+                    <h3>Мелководье</h3>
+                    <p>Безопасная зона старта. Теплые коралловые рифы, изобилие рыбы и ресурсов. Идеально для первой базы.</p>
+                </div>
+                <div class="biome-card">
+                    <div class="biome-icon"><i class="fas fa-tree"></i></div>
+                    <h3>Грибной лес</h3>
+                    <p>Гигантские грибы-деревья создают сюрреалистический пейзаж. Дом для существ-травоядных и ценных обломков.</p>
+                </div>
+                <div class="biome-card">
+                    <div class="biome-icon"><i class="fas fa-dragon"></i></div>
+                    <h3>Горы и дюны</h3>
+                    <p>Рискованные области с ценными ископаемыми, патрулируемые <strong>Жнецом-левиафаном</strong>. Требуют осторожности.</p>
+                </div>
+                <div class="biome-card">
+                    <div class="biome-icon"><i class="fas fa-fire"></i></div>
+                    <h3>Зона лавовых потоков</h3>
+                    <p>Экстремальная глубина, лавовые озера и древняя инфраструктура Предтеч. Встреча с Морским драконом неизбежна.</p>
+                </div>
+                <div class="biome-card">
+                    <div class="biome-icon"><i class="fas fa-jellyfish"></i></div>
+                    <h3>Кровавые водоросли</h3>
+                    <p>Таинственные красные заросли, где обитают Угро-мобы и скелеты гигантских существ. Идеально для сбора редких ресурсов.</p>
+                </div>
+                <div class="biome-card">
+                    <div class="biome-icon"><i class="fas fa-cave"></i></div>
+                    <h3>Потерянная река</h3>
+                    <p>Зловещая подземная экосистема с токсичными водами, костями древних левиафанов и входом в глубочайшие пещеры.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Опасные и дружелюбные существа: таблица -->
+    <section>
+        <div class="container">
+            <div class="section-title">Фауна планеты 4546B</div>
+            <div class="creatures-table-wrapper">
+                <table class="creatures-table">
+                    <thead>
+                        <tr><th>Существо</th><th>Тип</th><th>Опасность</th><th>Среда обитания</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Пещерный угорь</td><td>Хищник</td><td class="danger">Средняя (электрический разряд)</td><td>Грибной лес, биолюминесцентные пещеры</td></tr>
+                        <tr><td>Жнец-левиафан</td><td>Аpex хищник</td><td class="danger">🔥 Экстремальная</td><td>Дюны, горы, обломки Авроры</td></tr>
+                        <tr><td>Когтян</td><td>Всеядный</td><td class="neutral">Низкая (защита территории)</td><td>Мелководье, водорослевые поля</td></tr>
+                        <tr><td>Морской дракон-левиафан</td><td>Титан</td><td class="danger">☠️ Критическая</td><td>Лавовые зоны, активный кратер</td></tr>
+                        <tr><td>Гаспар (Плавающий остров)</td><td>Пассивный</td><td class="neutral">Нет</td><td>Безопасные рифы, луга</td></tr>
+                        <tr><td>Краб-паук</td><td>Хищник</td><td class="danger">Средняя (ловушки)</td><td>Суша о. Горы, затонувшие корабли</td></tr>
+                        <tr><td>Призрачный левиафан</td><td>Хищник глубин</td><td class="danger">Очень высокая</td><td>Бездна, потерянная река</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p style="margin-top: 1.2rem; font-size: 0.9rem; opacity: 0.8;"><i class="fas fa-shield-alt"></i> *Совет: избегайте прямого контакта с левиафанами, используйте периметры защиты и ремонтные инструменты.</p>
+        </div>
+    </section>
+
+    <!-- Технологии выживания -->
+    <section style="background: #02131e;">
+        <div class="container">
+            <div class="section-title">Технологии выживания</div>
+            <div class="tech-grid">
+                <div class="tech-item"><i class="fas fa-fan"></i><span>Кислородный насос</span><small style="display:block; font-size:0.7rem; margin-top:6px;">+ глубина</small></div>
+                <div class="tech-item"><i class="fas fa-subway"></i><span>Циклоп</span><small>Мобильная база</small></div>
+                <div class="tech-item"><i class="fas fa-ship"></i><span>Морской рельс</span><small>Быстрое перемещение</small></div>
+                <div class="tech-item"><i class="fas fa-hard-hat"></i><span>RE-55 Костюм</span><small>Термозащита</small></div>
+                <div class="tech-item"><i class="fas fa-tachometer-alt"></i><span>Сканер комнат</span><small>Картография</small></div>
+                <div class="tech-item"><i class="fas fa-microscope"></i><span>Биореактор</span><small>Энергия из флоры</small></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Секрет Предтеч и лор -->
+    <section>
+        <div class="container">
+            <div class="section-title">Древняя цивилизация</div>
+            <div class="row" style="display: flex; flex-wrap: wrap; gap: 2rem;">
+                <div style="flex: 1; min-width: 240px;" class="glass-card" style="padding: 1.8rem;">
+                    <i class="fas fa-landmark" style="font-size: 2.2rem; color: #81e2ff;"></i>
+                    <h3 style="margin: 1rem 0 0.75rem;">Раса Предтеч</h3>
+                    <p>Миллионы лет назад могущественная цивилизация построила на планете сеть научно-исследовательских комплексов. Их цель — сдерживать заразу «Караар», уничтожающую живые организмы. Вы найдёте их храмы, архитектуру и технологии, которые изменят ваше понимание игры.</p>
+                </div>
+                <div style="flex: 1; min-width: 240px;" class="glass-card" style="padding: 1.8rem;">
+                    <i class="fas fa-vial" style="font-size: 2.2rem; color: #81e2ff;"></i>
+                    <h3 style="margin: 1rem 0 0.75rem;">Инфекция Караар</h3>
+                    <p>Болезнь, превращающая фауну в агрессивных мутантов. Без энзимов Предтеч вы тоже подхватите заразу. Главная миссия — создать лекарство, используя данные древних терминалов и образцы.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Вдохновляющая цитата из игры -->
+    <div class="container" style="margin: 30px auto 60px;">
+        <div class="quote-block">
+            <i class="fas fa-quote-left" style="margin-right: 12px; color: #2bc5d4;"></i> 
+            «Океан — это больше, чем просто вода. Это — свидетельство нашей собственной хрупкости.» 
+            — Из дневников выжившего
+        </div>
+    </div>
+
+    <!-- Секция "Советы для выживания" / рекомендации -->
+    <section style="padding-top: 0;">
+        <div class="container">
+            <div class="section-title">Советы начинающему ныряльщику</div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap: 1.5rem;">
+                <div class="glass-card" style="padding: 1.2rem;"><i class="fas fa-lightbulb" style="color: gold;"></i> <strong>Не игнорируйте сканер</strong> — изучайте обломки для получения чертежей.</div>
+                <div class="glass-card" style="padding: 1.2rem;"><i class="fas fa-fish"></i> <strong>Следите за уровнем кислорода</strong>. Запасные баллоны — ваше всё.</div>
+                <div class="glass-card" style="padding: 1.2rem;"><i class="fas fa-map-marked-alt"></i> <strong>Стройте буйки-маркеры</strong>, чтобы не заблудиться в пещерах.</div>
+                <div class="glass-card" style="padding: 1.2rem;"><i class="fas fa-bed"></i> <strong>Создайте базу с биокуполом</strong> — выращивайте пищу.</div>
+                <div class="glass-card" style="padding: 1.2rem;"><i class="fas fa-dice-d6"></i> <strong>Используйте репульсорную пушку</strong> отталкивать мелких хищников.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Колонтитул с информацией о фанатском сайте -->
+    <footer>
+        <div class="container">
+            <div style="display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
+                <span><i class="fab fa-twitter"></i> #SubnauticaDeep</span>
+                <span><i class="fas fa-gamepad"></i> Unknown Worlds Entertainment</span>
+                <span><i class="fas fa-map"></i> Кратер планеты 4546B</span>
+            </div>
+            <p style="font-size: 0.85rem;">Фанатский справочник по вселенной Subnautica. Вся информация основана на лоре игры. <br> 
+            «Никогда не знаешь, что скрывается в темноте за кораллами...»</p>
+            <p style="margin-top: 1rem;">© 2025 — Погружение в бездну | Non-commercial fan project</p>
+        </div>
+    </footer>
+</main>
+
+<!-- Добавим немного интерактивного водного эффекта (консольное приветствие) -->
+<script>
+    (function() {
+        console.log("%c🌊 SUBNAUTICA // Добро пожаловать на планету 4546B. Удачи в глубинах. %c", "background: #022b3a; color: #9ef0ff; font-size: 14px; padding: 6px; border-radius: 8px;", "");
+        // легкая параллакс-подсказка для мобильных
+        let heroBack = document.querySelector('.hero-backdrop');
+        if(heroBack && window.innerWidth > 768) {
+            window.addEventListener('mousemove', (e) => {
+                let x = (window.innerWidth / 2 - e.pageX) / 50;
+                let y = (window.innerHeight / 2 - e.pageY) / 50;
+                heroBack.style.transform = `translate(${x * 0.5}px, ${y * 0.3}px)`;
+            });
+        }
+    })();
+</script>
+</body>
+</html>
